@@ -32,6 +32,22 @@
 
 ---
 
+## 다국어 지원 (i18n)
+
+로그인 화면과 내비게이션 바에서 언어를 전환할 수 있습니다.
+
+| 코드 | 언어 |
+|------|------|
+| `EN` | English (기본) |
+| `KO` | 한국어 |
+| `JA` | 日本語 |
+| `ZH` | 中文 |
+
+선택한 언어는 `localStorage`에 저장되어 새로고침 후에도 유지됩니다.  
+모든 텍스트는 [`src/i18n/translations.ts`](src/i18n/translations.ts)에서 관리합니다.
+
+---
+
 ## 빠른 시작
 
 ```bash
@@ -193,6 +209,7 @@ npx tsx scripts/migrate.ts
 - **Phase 1** ✅ LocalStorage + Neon JWT · useAuth · AuthGuard · RBAC
 - **Phase 2** ✅ Supabase Auth · 멀티 Provider UI · 회원가입
 - **Phase 3** ✅ Google OAuth
+- **i18n** ✅ EN / KO / JA / ZH 언어 전환 (로그인 화면 + 내비게이션 바)
 - **Phase 3** 🔜 Naver / Kakao OAuth
 - **Phase 4** 🔜 멀티 Provider 계정 연결 · AI Agent 인증
 

@@ -32,6 +32,34 @@ A modular authentication platform for Vibe Coders. Choose your provider and go l
 
 ---
 
+## Internationalization (i18n)
+
+The app UI supports 4 languages. The language switcher appears in two places:
+
+- **Login page** — pill buttons at the top of the card
+- **Navbar** — compact buttons on the right side (visible after login)
+
+| Code | Language |
+|------|----------|
+| `EN` | English (default) |
+| `KO` | 한국어 |
+| `JA` | 日本語 |
+| `ZH` | 中文 |
+
+The selected language is saved in `localStorage` and persists across page reloads.
+
+All UI text is defined in [`src/i18n/translations.ts`](src/i18n/translations.ts) — add a new `Lang` entry there to support additional languages.
+
+```tsx
+// Access translations anywhere in the app
+const { t, lang, setLang } = useI18n()
+
+<h1>{t('dashboardTitle')}</h1>
+<button onClick={() => setLang('ja')}>日本語</button>
+```
+
+---
+
 ## Quick Start
 
 ```bash
@@ -220,11 +248,26 @@ Route permission map (editable in `src/rbac/permissions.ts`):
 
 ---
 
+## i18n File Structure
+
+```
+src/i18n/
+├── translations.ts    # All text strings for EN / KO / JA / ZH
+├── I18nProvider.tsx   # React Context — wraps the entire app
+└── useI18n.ts         # Hook: t(), lang, setLang
+```
+
+---
+
 ## Directory Structure
 
 ```
 nextauth/
 ├── src/
+│   ├── i18n/
+│   │   ├── translations.ts      # EN / KO / JA / ZH strings
+│   │   ├── I18nProvider.tsx     # Language context + localStorage persistence
+│   │   └── useI18n.ts           # useI18n() hook
 │   ├── core/
 │   │   ├── types.ts             # User, IAuthProvider, AuthContextValue
 │   │   ├── AuthProvider.tsx     # React Context (multi-provider)
@@ -318,6 +361,7 @@ The redirect URI registered in Google Cloud Console must exactly match the one i
 - **Phase 1** ✅ LocalStorage + Neon JWT · useAuth · AuthProvider · AuthGuard · RBAC
 - **Phase 2** ✅ Supabase Auth · multi-provider login UI · signup flow
 - **Phase 3** ✅ Google OAuth (Neon server-side + Supabase SDK)
+- **i18n** ✅ EN / KO / JA / ZH language switcher (login page + navbar)
 - **Phase 3** 🔜 Naver / Kakao OAuth
 - **Phase 4** 🔜 Multi-provider account linking · AI Agent auth
 

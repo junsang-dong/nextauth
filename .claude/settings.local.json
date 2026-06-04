@@ -19,7 +19,10 @@
       "Bash(curl -s -o /dev/null -w \"Google OAuth: %{http_code}\\\\n\" http://localhost:5191/api/auth/google)",
       "Bash(git init *)",
       "Bash(git branch *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git remote *)",
+      "Bash(git push *)"
     ],
     "additionalDirectories": [
       "/private/tmp"

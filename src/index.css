@@ -262,6 +262,68 @@ body {
   margin-bottom: 16px;
 }
 
+/* ─── Login Language Switcher ────────────────────────── */
+.login-lang-switcher {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.login-lang-btn {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.login-lang-btn.active {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+
+.login-lang-btn:hover:not(.active) {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ─── Navbar Language Switcher ───────────────────────── */
+.lang-switcher {
+  display: flex;
+  gap: 3px;
+  margin-right: 4px;
+}
+
+.lang-btn {
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.lang-btn.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.lang-btn:hover:not(.active) {
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
 /* ─── Provider Selector ──────────────────────────────── */
 .provider-selector-label {
   font-size: 11px;
@@ -387,6 +449,44 @@ body {
   font-size: 11px;
   color: var(--color-error);
   margin-top: 4px;
+}
+
+/* ─── Login Footer ────────────────────────────────────── */
+.login-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.login-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.login-footer-link:hover {
+  color: var(--color-text);
+}
+
+.login-footer-brand {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  transition: color 0.15s;
+}
+
+.login-footer-brand:hover {
+  color: var(--color-primary);
 }
 
 .test-accounts {

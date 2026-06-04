@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
+import { I18nProvider } from './i18n/I18nProvider'
 import { AuthProvider } from './core/AuthProvider'
 import { LocalAuthProvider } from './providers/LocalAuthProvider'
 import { NeonAuthProvider } from './providers/NeonAuthProvider'
@@ -32,10 +33,12 @@ const defaultProvider = Object.keys(providers)[0]
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <AuthProvider providers={providers} defaultProvider={defaultProvider}>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
+    <I18nProvider>
+      <BrowserRouter>
+        <AuthProvider providers={providers} defaultProvider={defaultProvider}>
+          <App />
+        </AuthProvider>
+      </BrowserRouter>
+    </I18nProvider>
   </React.StrictMode>
 )

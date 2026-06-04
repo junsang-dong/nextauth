@@ -1,43 +1,31 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../core/useAuth'
+import { useI18n } from '../i18n/useI18n'
+import { Lang } from '../i18n/translations'
 
 type AuthMode = 'login' | 'register'
 
 interface ProviderMeta {
   key: string
   label: string
-  description: string
+  descKey: 'providerNeonDesc' | 'providerSupabaseDesc' | 'providerLocalDesc'
   color: string
   icon: string
 }
 
 const PROVIDER_META: ProviderMeta[] = [
-  {
-    key: 'neon',
-    label: 'Vercel + Neon',
-    description: 'JWT · PostgreSQL',
-    color: '#00e5bf',
-    icon: '⬡',
-  },
-  {
-    key: 'supabase',
-    label: 'Supabase',
-    description: 'OAuth · Magic Link',
-    color: '#3fcf8e',
-    icon: '⚡',
-  },
-  {
-    key: 'local',
-    label: 'LocalStorage',
-    description: '테스트 전용',
-    color: '#94a3b8',
-    icon: '💾',
-  },
+  { key: 'neon',     label: 'Vercel + Neon', descKey: 'providerNeonDesc',     color: '#00e5bf', icon: '⬡' },
+  { key: 'supabase', label: 'Supabase',      descKey: 'providerSupabaseDesc', color: '#3fcf8e', icon: '⚡' },
+  { key: 'local',    label: 'LocalStorage',  descKey: 'providerLocalDesc',    color: '#94a3b8', icon: '💾' },
 ]
+
+const LANG_LABELS: Record<Lang, string> = { en: 'EN', ko: '한국어', ja: '日本語', zh: '中文' }
+const LANGS: Lang[] = ['en', 'ko', 'ja', 'zh']
 
 export default function LoginPage() {
   const { login, register, loginWithOAuth, isAuthenticated, activeProvider } = useAuth()
+  const { t, lang, setLang } = useI18n()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
@@ -53,8 +41,8 @@ export default function LoginPage() {
 
   useEffect(() => {
     const oauthError = searchParams.get('error')
-    if (oauthError === 'google_auth_failed') setError('Google 로그인에 실패했습니다. 다시 시도해주세요.')
-    if (oauthError === 'invalid_state') setError('보안 인증에 실패했습니다. 다시 시도해주세요.')
+    if (oauthError === 'google_auth_failed') setError('Google sign-in failed. Please try again.')
+    if (oauthError === 'invalid_state')      setError('Security check failed. Please try again.')
   }, [searchParams])
 
   if (isAuthenticated) {
@@ -67,8 +55,8 @@ export default function LoginPage() {
     setError(''); setSuccessMsg('')
   }
 
-  const switchMode = (next: AuthMode) => { setMode(next); resetForm() }
-  const switchProvider = (key: string) => { setSelectedProvider(key); resetForm(); setMode('login') }
+  const switchMode     = (next: AuthMode) => { setMode(next); resetForm() }
+  const switchProvider = (key: string)    => { setSelectedProvider(key); resetForm(); setMode('login') }
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
@@ -78,7 +66,7 @@ export default function LoginPage() {
       await login({ email, password }, selectedProvider)
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : '로그인에 실패했습니다.')
+      setError(err instanceof Error ? err.message : 'Sign-in failed.')
     } finally {
       setIsLoading(false)
     }
@@ -87,11 +75,11 @@ export default function LoginPage() {
   const handleRegister = async (e: FormEvent) => {
     e.preventDefault()
     setError(''); setSuccessMsg('')
-    if (password !== confirmPassword) { setError('비밀번호가 일치하지 않습니다.'); return }
-    if (password.length < 6) { setError('비밀번호는 6자 이상이어야 합니다.'); return }
+    if (password !== confirmPassword) { setError(t('passwordMismatch')); return }
+    if (password.length < 6)          { setError(t('passwordTooShort')); return }
     setIsLoading(true)
     try {
-      if (!register) throw new Error('현재 Provider는 회원가입을 지원하지 않습니다.')
+      if (!register) throw new Error('Registration not supported by this provider.')
       const result = await register({ email, password, name: name || undefined })
       setSuccessMsg(result.message)
       const savedEmail = email
@@ -99,30 +87,28 @@ export default function LoginPage() {
       setEmail(savedEmail)
       setMode('login')
     } catch (err) {
-      setError(err instanceof Error ? err.message : '회원가입에 실패했습니다.')
+      setError(err instanceof Error ? err.message : 'Sign-up failed.')
     } finally {
       setIsLoading(false)
     }
   }
 
-  const fillAccount = (e: string, p: string) => {
-    setEmail(e); setPassword(p); setError('')
-  }
-
-  const currentMeta = PROVIDER_META.find((m) => m.key === selectedProvider)
   const handleGoogleLogin = async () => {
     setError('')
     setIsLoading(true)
     try {
-      if (!loginWithOAuth) throw new Error('소셜 로그인을 지원하지 않습니다.')
+      if (!loginWithOAuth) throw new Error('Social login not supported.')
       await loginWithOAuth('google')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google 로그인에 실패했습니다.')
+      setError(err instanceof Error ? err.message : 'Google sign-in failed.')
       setIsLoading(false)
     }
   }
 
+  const fillAccount = (e: string, p: string) => { setEmail(e); setPassword(p); setError('') }
+
   const isLocal = selectedProvider === 'local'
+  const currentMeta = PROVIDER_META.find((m) => m.key === selectedProvider)
 
   return (
     <div className="login-page">
@@ -130,14 +116,28 @@ export default function LoginPage() {
         {/* Logo */}
         <div className="login-logo">
           <div className="login-logo-title">Next<span>Auth</span></div>
-          <div className="login-logo-subtitle">Build Authentication in Minutes</div>
+          <div className="login-logo-subtitle">{t('loginSubtitle')}</div>
+        </div>
+
+        {/* Language switcher */}
+        <div className="login-lang-switcher">
+          {LANGS.map((code) => (
+            <button
+              key={code}
+              type="button"
+              className={`login-lang-btn ${lang === code ? 'active' : ''}`}
+              onClick={() => setLang(code)}
+            >
+              {LANG_LABELS[code]}
+            </button>
+          ))}
         </div>
 
         {/* Provider Selector */}
-        <div className="provider-selector-label">로그인 방법 선택</div>
+        <div className="provider-selector-label">{t('selectProvider')}</div>
         <div className="provider-selector">
           {PROVIDER_META.filter((m) => {
-            if (m.key === 'local') return import.meta.env.VITE_AUTH_PROVIDER === 'local'
+            if (m.key === 'local')    return import.meta.env.VITE_AUTH_PROVIDER === 'local'
             if (m.key === 'supabase') return !!(import.meta.env.VITE_SUPABASE_URL)
             return true
           }).map((meta) => (
@@ -150,7 +150,7 @@ export default function LoginPage() {
             >
               <span className="provider-option-icon">{meta.icon}</span>
               <span className="provider-option-label">{meta.label}</span>
-              <span className="provider-option-desc">{meta.description}</span>
+              <span className="provider-option-desc">{t(meta.descKey)}</span>
             </button>
           ))}
         </div>
@@ -159,16 +159,16 @@ export default function LoginPage() {
         {!isLocal && (
           <div className="auth-tabs">
             <button className={`auth-tab ${mode === 'login' ? 'active' : ''}`} onClick={() => switchMode('login')} type="button">
-              로그인
+              {t('signIn')}
             </button>
             <button className={`auth-tab ${mode === 'register' ? 'active' : ''}`} onClick={() => switchMode('register')} type="button">
-              회원가입
+              {t('signUp')}
             </button>
           </div>
         )}
 
         {/* Messages */}
-        {error && <div className="error-message">{error}</div>}
+        {error      && <div className="error-message">{error}</div>}
         {successMsg && <div className="success-message">{successMsg}</div>}
 
         {/* Login Form */}
@@ -176,32 +176,27 @@ export default function LoginPage() {
           <>
             <form onSubmit={handleLogin}>
               <div className="form-group">
-                <label className="form-label" htmlFor="email">이메일</label>
-                <input id="email" type="email" className="form-input" placeholder="이메일을 입력하세요"
+                <label className="form-label" htmlFor="email">{t('email')}</label>
+                <input id="email" type="email" className="form-input" placeholder={t('emailPlaceholder')}
                   value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="password">비밀번호</label>
-                <input id="password" type="password" className="form-input" placeholder="비밀번호를 입력하세요"
+                <label className="form-label" htmlFor="password">{t('password')}</label>
+                <input id="password" type="password" className="form-input" placeholder={t('passwordPlaceholder')}
                   value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
               </div>
               <button type="submit" className="btn btn-primary" disabled={isLoading}
                 style={{ '--btn-color': currentMeta?.color } as React.CSSProperties}>
-                {isLoading ? '로그인 중...' : '로그인'}
+                {isLoading ? t('signingIn') : t('signIn')}
               </button>
             </form>
 
             {!isLocal && (
               <>
-                <div className="oauth-divider"><span>또는</span></div>
-                <button
-                  type="button"
-                  className="btn btn-google"
-                  onClick={handleGoogleLogin}
-                  disabled={isLoading}
-                >
+                <div className="oauth-divider"><span>{t('or')}</span></div>
+                <button type="button" className="btn btn-google" onClick={handleGoogleLogin} disabled={isLoading}>
                   <GoogleIcon />
-                  Google로 로그인
+                  {t('googleSignIn')}
                 </button>
               </>
             )}
@@ -213,42 +208,42 @@ export default function LoginPage() {
           <form onSubmit={handleRegister}>
             <div className="form-group">
               <label className="form-label" htmlFor="name">
-                이름 <span style={{ color: '#94a3b8', fontWeight: 400 }}>(선택)</span>
+                {t('name')} <span style={{ color: '#94a3b8', fontWeight: 400 }}>{t('optional')}</span>
               </label>
-              <input id="name" type="text" className="form-input" placeholder="이름을 입력하세요"
+              <input id="name" type="text" className="form-input" placeholder={t('emailPlaceholder').replace('email', 'name')}
                 value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
             </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-email">이메일</label>
-              <input id="reg-email" type="email" className="form-input" placeholder="이메일을 입력하세요"
+              <label className="form-label" htmlFor="reg-email">{t('email')}</label>
+              <input id="reg-email" type="email" className="form-input" placeholder={t('emailPlaceholder')}
                 value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-password">비밀번호</label>
-              <input id="reg-password" type="password" className="form-input" placeholder="6자 이상 입력하세요"
+              <label className="form-label" htmlFor="reg-password">{t('password')}</label>
+              <input id="reg-password" type="password" className="form-input" placeholder={t('passwordPlaceholder')}
                 value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
             </div>
             <div className="form-group">
-              <label className="form-label" htmlFor="confirm-password">비밀번호 확인</label>
+              <label className="form-label" htmlFor="confirm-password">{t('confirmPassword')}</label>
               <input id="confirm-password" type="password"
                 className={`form-input ${confirmPassword && password !== confirmPassword ? 'input-error' : ''}`}
-                placeholder="비밀번호를 다시 입력하세요"
+                placeholder={t('confirmPasswordPlaceholder')}
                 value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                 required autoComplete="new-password" />
               {confirmPassword && password !== confirmPassword && (
-                <p className="input-hint-error">비밀번호가 일치하지 않습니다.</p>
+                <p className="input-hint-error">{t('passwordMismatch')}</p>
               )}
             </div>
             <button type="submit" className="btn btn-primary" disabled={isLoading}>
-              {isLoading ? '가입 중...' : '회원가입'}
+              {isLoading ? t('signingUp') : t('signUp')}
             </button>
           </form>
         )}
 
-        {/* LocalStorage 테스트 계정 */}
+        {/* LocalStorage test accounts */}
         {isLocal && (
           <div className="test-accounts">
-            <div className="test-accounts-title">테스트 계정 (클릭하여 자동 입력)</div>
+            <div className="test-accounts-title">{t('testAccounts')}</div>
             <div className="test-account-item" style={{ cursor: 'pointer' }} onClick={() => fillAccount('admin@test.com', 'admin')}>
               <span className="test-account-email">admin@test.com</span>
               <span className="test-account-pass">admin</span>
@@ -259,8 +254,27 @@ export default function LoginPage() {
             </div>
           </div>
         )}
+
+        {/* Footer */}
+        <div className="login-footer">
+          <a href="https://github.com/junsang-dong/nextauth" target="_blank" rel="noopener noreferrer" className="login-footer-link">
+            <GitHubIcon />
+            junsang-dong/nextauth
+          </a>
+          <a href="https://nextplatform.net/" target="_blank" rel="noopener noreferrer" className="login-footer-brand">
+            NextPlatform
+          </a>
+        </div>
       </div>
     </div>
+  )
+}
+
+function GitHubIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+    </svg>
   )
 }
 
