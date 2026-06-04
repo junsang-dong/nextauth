@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5191)",
+      "Bash(pkill -f \"vite.*5191\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5191/api/auth/me)",
+      "Bash(cat /tmp/nextauth-dev.log)",
+      "Read(//private/tmp/**)",
+      "Bash(npx tsx *)",
+      "Bash(pkill -f \"tsx watch api-dev-server\")",
+      "Bash(pkill -f \"vite\")",
+      "Bash(npm run dev > /tmp/nextauth-dev.log 2>&1 & *)",
+      "Bash(curl -s -X POST http://localhost:5191/api/auth/register -H 'Content-Type: application/json' -d '{\"email\":\"test-verify@nextauth.com\",\"password\":\"test123\",\"name\":\"테스트\"}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s -o /dev/null -w \"앱: %{http_code}\\\\n\" http://localhost:5191)",
+      "Bash(curl -s -o /dev/null -w \"API: %{http_code}\\\\n\" http://localhost:5191/api/auth/me)",
+      "Bash(curl -s -o /dev/null -w \"Google OAuth: %{http_code}\\\\n\" http://localhost:5191/api/auth/google)",
+      "Bash(git init *)",
+      "Bash(git branch *)",
+      "Bash(git add *)"
+    ],
+    "additionalDirectories": [
+      "/private/tmp"
+    ]
+  }
+}
